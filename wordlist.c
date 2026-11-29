@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -15,18 +16,26 @@ struct WordList {
   int size;
 };
 
-int initWordList(WordList *wordlist, int initialCapacity) {
+WordList *initWordList(int initialCapacity) {
+  if (initialCapacity <= 0) {
+    return NULL;
+  }
+
+  WordList *wordlist = malloc(sizeof *wordlist);
+  if (wordlist == NULL) {
+    return NULL;
+  }
+
   wordlist->freq = calloc(initialCapacity, sizeof(*wordlist->freq));
   if (wordlist->freq == NULL) {
-    wordlist->size = 0;
-    wordlist->capacity = 0;
-    return 1;
+    free(wordlist);
+    return NULL;
   }
 
   wordlist->size = 0;
   wordlist->capacity = initialCapacity;
 
-  return 0;
+  return wordlist;
 }
 
 int addWord(WordList *wordlist, const char *word) {
@@ -64,6 +73,12 @@ int addWord(WordList *wordlist, const char *word) {
   wordlist->size++;
 
   return 0;
+}
+
+void printWordList(WordList *wordlist) {
+  for (int i = 0; i < wordlist->size; i++) {
+    printf("%s -> %d\n", wordlist->freq[i].word, wordlist->freq[i].freq);
+  }
 }
 
 void freeWordList(WordList *wordlist) {

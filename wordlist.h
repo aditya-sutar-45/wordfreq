@@ -4,8 +4,9 @@
 typedef struct WordFreq WordFreq;
 typedef struct WordList WordList;
 
-int initWordList(WordList *wordlist, int initialCapacity);
+WordList *initWordList(int initialCapacity);
 int addWord(WordList *wordlist, const char *word);
+void printWordList(WordList *wordlist);
 void freeWordList(WordList *wordlist);
 
 #endif
