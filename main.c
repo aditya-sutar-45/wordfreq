@@ -30,11 +30,11 @@ int validateN(char *num) {
   return n;
 }
 
-void readFile(FILE *fp, WordList *wordlist) {
+int readFile(FILE *fp, WordList *wordlist) {
   char *currentWord = malloc(INITIAL_WORD_BUFFER_SIZE);
   if (currentWord == NULL) {
     printf("could not allocate memeory for currentWord");
-    exit(EXIT_FAILURE);
+    return 1;
   }
 
   int currentWordLenght = 0;
@@ -46,17 +46,22 @@ void readFile(FILE *fp, WordList *wordlist) {
 
       if (currentWordLenght >= INITIAL_WORD_BUFFER_SIZE - 1) {
         printf("current word exceeded the buffer size");
-        exit(EXIT_FAILURE);
+        free(currentWord);
+        return 1;
       }
 
-      currentWord[currentWordLenght] = (char)ch;
+      currentWord[currentWordLenght] = (char)tolower((unsigned char)ch);
       currentWordLenght++;
 
     } else {
       if (currentWordLenght > 0) {
         currentWord[currentWordLenght] = '\0';
         // printf("%s ", currentWord);
-        addWord(wordlist, currentWord);
+        if (addWord(wordlist, currentWord) != 0) {
+          printf("could not add: %s into the list\n", currentWord);
+          free(currentWord);
+          return 1;
+        }
       }
 
       currentWordLenght = 0;
@@ -64,10 +69,16 @@ void readFile(FILE *fp, WordList *wordlist) {
   }
 
   if (currentWordLenght > 0) {
-    printf("%s", currentWord);
+    currentWord[currentWordLenght] = '\0';
+    if (addWord(wordlist, currentWord) != 0) {
+      printf("could not add: %s into the list\n", currentWord);
+      free(currentWord);
+      return 1;
+    }
   }
 
   free(currentWord);
+  return 0;
 }
 
 int main(int argc, char **argv) {
@@ -89,17 +100,28 @@ int main(int argc, char **argv) {
   printf("N: %d\n", N);
 
   FILE *fp = fopen(path, "r");
-
-  WordList *wordlist = initWordList(INITAL_LIST_SIZE);
-
   if (fp == NULL) {
     printf("unable to open file; path: %s\n", path);
     exit(EXIT_FAILURE);
   }
 
-  readFile(fp, wordlist);
+  WordList *wordlist = initWordList(INITAL_LIST_SIZE);
+  if (wordlist == NULL) {
+    printf("failed to initialize the wordlist");
+    fclose(fp);
+    exit(EXIT_FAILURE);
+  }
+
+  if (readFile(fp, wordlist) != 0) {
+    printf("something went wrong while reading file\n");
+    freeWordList(wordlist);
+    fclose(fp);
+    exit(EXIT_FAILURE);
+  }
 
   printWordList(wordlist);
+  printf("\n");
+  printSize(wordlist);
 
   freeWordList(wordlist);
   fclose(fp);

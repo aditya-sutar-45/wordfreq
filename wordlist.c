@@ -81,9 +81,19 @@ void printWordList(WordList *wordlist) {
   }
 }
 
+void printSize(WordList *wordlist) {
+  printf("worlist contains %d unique words.\n", wordlist->size);
+}
+
 void freeWordList(WordList *wordlist) {
+  for (int i = 0; i < wordlist->size; i++) {
+    free(wordlist->freq[i].word);
+  }
+
   free(wordlist->freq);
   wordlist->freq = NULL;
   wordlist->size = 0;
   wordlist->capacity = 0;
+
+  free(wordlist);
 }
