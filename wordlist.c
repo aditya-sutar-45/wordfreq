@@ -1,0 +1,74 @@
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "wordlist.h"
+
+struct WordFreq {
+  char *word;
+  int freq;
+};
+
+struct WordList {
+  WordFreq *freq;
+  int capacity;
+  int size;
+};
+
+int initWordList(WordList *wordlist, int initialCapacity) {
+  wordlist->freq = calloc(initialCapacity, sizeof(*wordlist->freq));
+  if (wordlist->freq == NULL) {
+    wordlist->size = 0;
+    wordlist->capacity = 0;
+    return 1;
+  }
+
+  wordlist->size = 0;
+  wordlist->capacity = initialCapacity;
+
+  return 0;
+}
+
+int addWord(WordList *wordlist, const char *word) {
+  int currentSize = wordlist->size;
+
+  for (int i = 0; i < currentSize; i++) {
+    if (wordlist->freq[i].word != NULL &&
+        strcmp(wordlist->freq[i].word, word) == 0) {
+      wordlist->freq[i].freq++;
+      return 0;
+    }
+  }
+
+  if (currentSize == wordlist->capacity) {
+    size_t newCapacity = wordlist->capacity == 0 ? 4 : wordlist->capacity * 2;
+    WordFreq *temp =
+        realloc(wordlist->freq, newCapacity * sizeof *wordlist->freq);
+    if (temp == NULL) {
+      return 1;
+    }
+    wordlist->freq = temp;
+    wordlist->capacity = newCapacity;
+  }
+
+  size_t wordlen = strlen(word) + 1;
+
+  wordlist->freq[currentSize].word = malloc(wordlen);
+  if (wordlist->freq[currentSize].word == NULL) {
+    return 1;
+  }
+
+  strcpy(wordlist->freq[currentSize].word, word);
+  wordlist->freq[currentSize].freq = 1;
+
+  wordlist->size++;
+
+  return 0;
+}
+
+void freeWordList(WordList *wordlist) {
+  free(wordlist->freq);
+  wordlist->freq = NULL;
+  wordlist->size = 0;
+  wordlist->capacity = 0;
+}
