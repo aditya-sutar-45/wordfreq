@@ -82,8 +82,6 @@ int readFile(FILE *fp, WordList *wordlist) {
 }
 
 int main(int argc, char **argv) {
-  printf("number of arguments: %d\n", argc);
-
   if (argc != 3) {
     printf("invalid number of arguments\n");
     exit(EXIT_FAILURE);
@@ -95,9 +93,6 @@ int main(int argc, char **argv) {
     printf("invalid argument for N");
     exit(EXIT_FAILURE);
   }
-
-  printf("path to file: %s\n", path);
-  printf("N: %d\n", N);
 
   FILE *fp = fopen(path, "r");
   if (fp == NULL) {
@@ -119,9 +114,8 @@ int main(int argc, char **argv) {
     exit(EXIT_FAILURE);
   }
 
-  printWordList(wordlist);
-  printf("\n");
-  printSize(wordlist);
+  sortWordList(wordlist);
+  printTopN(wordlist, N);
 
   freeWordList(wordlist);
   fclose(fp);

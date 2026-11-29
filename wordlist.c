@@ -16,6 +16,17 @@ struct WordList {
   int size;
 };
 
+static int compareWordFreq(const void *a, const void *b) {
+  const WordFreq *left = a;
+  const WordFreq *right = b;
+
+  if (left->freq > right->freq)
+    return -1;
+  if (left->freq < right->freq)
+    return 1;
+  return strcmp(left->word, right->word);
+}
+
 WordList *initWordList(int initialCapacity) {
   if (initialCapacity <= 0) {
     return NULL;
@@ -75,8 +86,19 @@ int addWord(WordList *wordlist, const char *word) {
   return 0;
 }
 
+void sortWordList(WordList *wordlist) {
+  qsort(wordlist->freq, wordlist->size, sizeof *wordlist->freq,
+        compareWordFreq);
+}
+
 void printWordList(WordList *wordlist) {
   for (int i = 0; i < wordlist->size; i++) {
+    printf("%s -> %d\n", wordlist->freq[i].word, wordlist->freq[i].freq);
+  }
+}
+
+void printTopN(WordList *wordlist, const int N) {
+  for (int i = 0; i < N && i < wordlist->size; i++) {
     printf("%s -> %d\n", wordlist->freq[i].word, wordlist->freq[i].freq);
   }
 }
