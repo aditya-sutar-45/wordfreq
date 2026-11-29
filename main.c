@@ -56,7 +56,6 @@ void readFile(FILE *fp, WordList *wordlist) {
       if (currentWordLenght > 0) {
         currentWord[currentWordLenght] = '\0';
         // printf("%s ", currentWord);
-        // TODO: add word
         addWord(wordlist, currentWord);
       }
 
@@ -91,7 +90,6 @@ int main(int argc, char **argv) {
 
   FILE *fp = fopen(path, "r");
 
-  // TODO: init WordList
   WordList *wordlist = initWordList(INITAL_LIST_SIZE);
 
   if (fp == NULL) {
@@ -101,7 +99,6 @@ int main(int argc, char **argv) {
 
   readFile(fp, wordlist);
 
-  // TODO: print word list
   printWordList(wordlist);
 
   freeWordList(wordlist);
