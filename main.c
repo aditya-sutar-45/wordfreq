@@ -5,13 +5,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define INITIAL_WORD_BUFFER_SIZE 100
-#define INITIAL_FREQ_SIZE 100
+#include "wordlist.h"
 
-typedef struct {
-  char *word;
-  int freq;
-} WordFreq;
+#define INITIAL_WORD_BUFFER_SIZE 100
+#define INITAL_LIST_SIZE 10
 
 int validateN(char *num) {
   char *end;
@@ -33,28 +30,7 @@ int validateN(char *num) {
   return n;
 }
 
-void addWord(WordFreq *wordfreq, int *index, char *word) {
-  for (int i = 0; i < *index; i++) {
-    if (wordfreq[i].word != NULL && strcmp(wordfreq[i].word, word) == 0) {
-      wordfreq[i].freq++;
-      return;
-    }
-  }
-
-  wordfreq[*index].word = calloc(strlen(word) + 1, sizeof(char));
-  if (wordfreq[*index].word == NULL) {
-    printf("could not allocate memory for the word");
-    exit(EXIT_FAILURE);
-  }
-
-  strcpy(wordfreq[*index].word, word);
-
-  wordfreq[*index].freq = 1;
-
-  (*index)++;
-}
-
-void readFile(FILE *fp, WordFreq *wordfreq, int *index) {
+void readFile(FILE *fp, WordList *wordlist) {
   char *currentWord = malloc(INITIAL_WORD_BUFFER_SIZE);
   if (currentWord == NULL) {
     printf("could not allocate memeory for currentWord");
@@ -80,7 +56,8 @@ void readFile(FILE *fp, WordFreq *wordfreq, int *index) {
       if (currentWordLenght > 0) {
         currentWord[currentWordLenght] = '\0';
         // printf("%s ", currentWord);
-        addWord(wordfreq, index, currentWord);
+        // TODO: add word
+        addWord(wordlist, currentWord);
       }
 
       currentWordLenght = 0;
@@ -114,26 +91,20 @@ int main(int argc, char **argv) {
 
   FILE *fp = fopen(path, "r");
 
-  WordFreq *wordfreq = calloc(INITIAL_FREQ_SIZE, sizeof(WordFreq));
-  if (wordfreq == NULL) {
-    printf("could not allocate memory");
-    exit(EXIT_FAILURE);
-  }
-  int index = 0;
+  // TODO: init WordList
+  WordList *wordlist = initWordList(INITAL_LIST_SIZE);
 
   if (fp == NULL) {
     printf("unable to open file; path: %s\n", path);
     exit(EXIT_FAILURE);
   }
 
-  readFile(fp, wordfreq, &index);
+  readFile(fp, wordlist);
 
-  printf("\n\n");
-  for (int i = 0; i <= index; i++) {
-    printf("%s -> %d\n", wordfreq[i].word, wordfreq[i].freq);
-  }
+  // TODO: print word list
+  printWordList(wordlist);
 
-  free(wordfreq);
+  freeWordList(wordlist);
   fclose(fp);
 
   return 0;
